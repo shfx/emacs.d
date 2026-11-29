@@ -11,7 +11,6 @@
   ad-redefinition-action 'accept
   auto-revert-avoid-polling t
   auto-revert-stop-on-user-input nil
-  auto-save-default t
   auto-save-include-big-deletions t
   auto-window-vscroll nil
   backup-by-copying t
@@ -52,8 +51,6 @@
   kill-buffer-delete-auto-save-files t
   kill-do-not-save-duplicates t
   lazy-highlight-initial-delay 0
-  mac-command-modifier 'super
-  mac-option-modifier 'meta
   make-backup-files nil
   mouse-wheel-flip-direction t
   mouse-wheel-scroll-amount '(1 ((shift) . hscroll))
@@ -65,7 +62,6 @@
   resize-mini-windows 'grow-only
   revert-without-query (list ".")
   ring-bell-function #'ignore
-  scroll-conservatively 0
   scroll-error-top-bottom t
   scroll-margin 15
   scroll-preserve-screen-position t

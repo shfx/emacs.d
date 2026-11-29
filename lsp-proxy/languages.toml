@@ -3,6 +3,19 @@
 command = "svelteserver"
 args = ["--stdio"]
 
+[language-server.kdl-lsp]
+command = "kdl-lsp"
+args = ["--stdio"]
+
+[language-server.tsc-lsp]
+command = "/home/shfx/.local/share/pnpm/bin/tsc"
+args = ["--lsp", "--stdio"]
+
+[[language]]
+name = "kdl"
+file-types = ["kdl"]
+language-servers = ["kdl-lsp"]
+
 [[language]]
 name = "svelte"
 language-id = "svelte"
@@ -36,21 +49,7 @@ language-id = "typescript"
 file-types = ["ts", "mts", "cts", "js", "cjs", "mjs"]
 roots = ["package.json"]
 language-servers = [
-  { name = "typescript-language-server", except-features = [
+  { name = "tsc-lsp", except-features = [
     "format",
-  ] },
-  { name = "eslint", support-workspace = true, config-files = [
-    ".eslintrc.js",
-    ".eslintrc.cjs",
-    ".eslintrc.yaml",
-    ".eslintrc.yml",
-    ".eslintrc",
-    ".eslintrc.json",
-    "eslint.config.js",
-    "eslint.config.mjs",
-    "eslint.config.cjs",
-    "eslint.config.ts",
-    "eslint.config.mts",
-    "eslint.config.cts",
   ] },
 ]

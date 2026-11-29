@@ -179,6 +179,7 @@ resolving to the secret reference ~op://VAULT/ENTRY/FIELD~.
 
 #+begin_src emacs-lisp
 (use-package which-key
+  :ensure nil
   :init
   (which-key-mode)
   :config
@@ -237,7 +238,6 @@ of other emacsclients instances
   (global-auto-revert-non-file-buffers t)
   (highlight-nonselected-windows nil)
   (history-delete-duplicates t)
-  (inhibit-compacting-font-caches t)
   (inhibit-startup-echo-area-message user-login-name)
   (inhibit-startup-message t)
   (inhibit-startup-screen t)
@@ -245,10 +245,6 @@ of other emacsclients instances
   (minibuffer-prompt-properties '(read-only t point-entered minibuffer-avoid-prompt face minibuffer-prompt))
   (mouse-yank-at-point t)
   (narrow-to-defun-include-comments t)
-  (ns-confirm-quit t)
-  (ns-function-modifier 'none)
-  (ns-option-modifier 'meta)
-  (ns-use-proxy-icon nil)
   (pop-up-frames nil)
   (read-buffer-completion-ignore-case t)
   (read-file-name-completion-ignore-case t)
@@ -260,9 +256,9 @@ of other emacsclients instances
   (show-trailing-whitespace nil)
   (switch-to-buffer-obey-display-actions t)
   (text-mode-ispell-word-completion nil)
-  (undo-limit         50000000)
-  (undo-outer-limit  300000000)
-  (undo-strong-limit 100000000)
+  (undo-limit 1000000)
+  (undo-outer-limit 20000000)
+  (undo-strong-limit 2000000)
   (use-dialog-box nil)
   (visible-bell nil)
   (x-stretch-cursor t)
@@ -281,7 +277,9 @@ of other emacsclients instances
 (line-number-mode 0)
 (column-number-mode 0)
 (delete-selection-mode 1)
-(global-auto-revert-mode 0)
+(cond
+ ((eq system-type 'gnu/linux) (global-auto-revert-mode 1))
+ ((eq system-type 'darwin) (global-auto-revert-mode -1)))
 (menu-bar-mode 0)
 (save-place-mode 1)
 (recentf-mode 1)
@@ -297,7 +295,14 @@ of other emacsclients instances
 
 (when (eq system-type 'darwin)
   (defvar ls-lisp-use-insert-directory-program)
-  (setq ns-use-srgb-colorspace t)
+  (setq mac-command-modifier 'super
+        mac-option-modifier 'meta
+        ns-confirm-quit t
+        ns-function-modifier 'none
+        ns-option-modifier 'meta
+        ns-use-proxy-icon nil
+        ns-use-srgb-colorspace t
+        ns-pop-up-frames nil)
   (require 'ls-lisp)
   (setq ls-lisp-use-insert-directory-program nil))
 
@@ -400,7 +405,6 @@ of other emacsclients instances
   (auto-compile-display-buffer nil)
   (auto-compile-mode-line-counter t)
   :config
-  (auto-compile-on-load-mode)
   (auto-compile-on-save-mode))
 #+end_src
 
@@ -678,11 +682,9 @@ to disk long before something happens to your Emacs session.
 * Buffers, Windows, Frames, Tabs and Scrolling
 
 #+begin_src emacs-lisp
-(setopt ns-pop-up-frames nil
-	auto-window-vscroll nil
+(setopt auto-window-vscroll nil
         fast-but-imprecise-scrolling t
         isearch-allow-scroll 'unlimited
-        ns-pop-up-frames nil
         make-cursor-line-fully-visible nil
         pixel-resolution-fine-flag nil
         pixel-scroll-precision-interpolate-page t
@@ -854,6 +856,7 @@ to disk long before something happens to your Emacs session.
 
 #+begin_src emacs-lisp
 (use-package visible-auto-revert
+  :if (eq system-type 'darwin)
   :ensure (:fetcher github :repo "kn66/visible-auto-revert.el")
   :custom
   (auto-revert-use-notify t)
@@ -2659,7 +2662,7 @@ fill those notes in with more details!"
   :config
   (mood-line-mode)
   :custom
-  (mood-line-glyph-alist mood-line-glyphs-unicode)
+  (mood-line-glyph-alist mood-line-glyphs-fira-code)
   (mood-line-format mood-line-format-default))
 #+end_src
 
@@ -2677,9 +2680,6 @@ Hides modeline whenever this minor mode is active
 *** magit - best git client ever
 
 #+begin_src emacs-lisp
-(use-package with-editor
-  :demand t)
-
 (use-package magit
   :after transient
   :bind
@@ -3017,17 +3017,30 @@ return windowTitle"))
 ** rust
 
 #+begin_src emacs-lisp
+(require 'seq)
+
+(defun my/rustic-prefer-mode ()
+  "Removes `rust-mode` and `rust-ts-mode` from auto-mode-alist after
+enabling `rustic-mode` and prevents update of rust-mode to re-add those
+entries"
+  (setq auto-mode-alist
+	(cons '("\\.rs\\'" . rustic-mode)
+	      (seq-remove
+	       (lambda (entry)
+		 (and (equal (car entry) "\\.rs\\'")
+		      (memq (cdr entry) '(rust-mode rust-ts-mode rustic-mode))))
+	       auto-mode-alist))))
+
 (use-package rust-mode
   :config
-  (setq rust-mode-treesitter-derive t)
-  (setq auto-mode-alist (remove '("\\.rs\\'" . rust-mode) auto-mode-alist))
-  (setq auto-mode-alist (remove '("\\.rs\\'" . rust-ts-mode) auto-mode-alist)))
+  (setq rust-mode-treesitter-derive t))
 
 (use-package rustic
   :after (rust-mode)
   :hook
-  (rustic-mode . rustic-flycheck-setup)
-  (rustic-mode . lsp-proxy-mode)
+  (rustic-mode                    . rustic-flycheck-setup)
+  (rustic-mode                    . lsp-proxy-mode)
+  ((after-init elpaca-post-queue) . my/rustic-prefer-mode)
   :custom
   (rustic-lsp-client nil)
   (rustic-analyzer-command '("rustup" "run" "stable" "rust-analyzer"))
@@ -3300,15 +3313,6 @@ Install jsonnet-language-server to enable lsp support
 (use-package dockerfile-mode
   :hook (dockerfile-mode . lsp-proxy-mode)
   :mode "Dockerfile$")
-#+end_src
-
-** Hyprland
-
-#+begin_src emacs-lisp
-(use-package hyprlang-ts-mode
-  :ensure t
-  :custom
-  (hyprlang-ts-mode-indent-offset 2))
 #+end_src
 
 ** SQL

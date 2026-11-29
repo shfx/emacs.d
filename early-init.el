@@ -5,19 +5,17 @@
 
 ;; Compile optiomisation from https://www.jamescherti.com/compiling-emacs/
 
-(setq my/cpu-architecture "znver5")
-(setq native-comp-compiler-options
-      `("-O2"
-        ,(format "-mtune=%s" my/cpu-architecture)
-        ,(format "-march=%s" my/cpu-architecture)
-        "-g0"
-        "-fno-omit-frame-pointer"
-        "-fno-finite-math-only"))
+;; These flags are for the Linux x86_64 Ryzen workstation.  Do not pass
+;; GNU/Linux linker flags or a Zen 5 instruction target to the macOS build.
 
-(setq native-comp-driver-options
-      '("-Wl,-z,pack-relative-relocs"
-        "-Wl,-O2"
-        "-Wl,--as-needed"))
+(when (and (eq system-type 'gnu/linux)
+           (string-match-p "x86_64" system-configuration))
+  (setq native-comp-compiler-options
+        '("-O2" "-march=znver5" "-g0"))
+  (setq native-comp-driver-options
+        '("-Wl,-z,pack-relative-relocs"
+          "-Wl,-O2"
+          "-Wl,--as-needed")))
 
 ;; Put eln cache files in ./var dir
 
@@ -29,12 +27,10 @@
 (setopt native-comp-async-report-warnings-errors 'silent)
 ;; Make native compilation happens asynchronously
 (setopt native-comp-jit-compilation t)
-(setopt package-native-compile t)
 
 ;; We use elpaca so we need to disable package.el initialization
 
 (setq package-enable-at-startup nil)
-(setq package-quickstart nil)
 
 (setq server-socket-dir "~/.emacs.d/sockets")
 
@@ -61,7 +57,6 @@
 
 (setopt auto-mode-case-fold nil)
 (setopt bidi-inhibit-bpa t)
-(setopt inhibit-compacting-font-caches t)
 (setopt inhibit-default-init t)
 (setopt inhibit-x-resources t)
 (setopt read-process-output-max (* 4 1024 1024))
@@ -101,12 +96,7 @@
         gc-cons-percentage my/pre-init-gc-cons-percentage)
   (message "Restore previous GC threshold and file-name-handler-alist values"))
 
-(add-hook 'after-init-hook
-          (lambda ()
-            (when (functionp 'my/restore-pre-init-settings)
-              (my/restore-pre-init-settings)
-
-              (run-with-idle-timer 1.2 t 'garbage-collect))))
+(add-hook 'after-init-hook #'my/restore-pre-init-settings)
 
 ;; Set default-frame-alist before init.el
 
@@ -115,8 +105,11 @@
    (tool-bar-lines . 0)
    (vertical-scroll-bars . nil)
    (horizontal-scroll-bars . nil)
-   (ns-transparent-titlebar . t )
-   (ns-appearance . dark)
    (background-mode . dark)
    (alpha-background . 95)
    (fullscreen . maximized)))
+
+(when (eq system-type 'darwin)
+  (modify-all-frames-parameters
+   '((ns-transparent-titlebar . t)
+     (ns-appearance . dark))))
