@@ -1,4 +1,4 @@
-((magit-diff:magit-diff-mode "--no-ext-diff" "--stat")
+((magit-diff:magit-diff-mode "--no-ext-diff" "--ignore-all-space" "--ignore-space-change")
  (magit-dispatch)
  (magit-fetch)
  (magit-log:magit-log-mode)

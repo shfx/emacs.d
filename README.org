@@ -696,6 +696,23 @@ to disk long before something happens to your Emacs session.
         scroll-margin 5
 	mouse-wheel-progressive-speed nil
 	mouse-wheel-scroll-amount '(2 ((shift) . hscroll)))
+
+(defun my-clamp-scroll-at-eof (&rest _)
+  "Keep scrolling from leaving blank space below the last line."
+  (when (and (not (minibufferp))
+             (pos-visible-in-window-p (point-max)))
+    (let ((scroll-margin 0))
+      (save-excursion
+        (goto-char (point-max))
+        (recenter -1))
+      (when (< (point) (window-start))
+        (goto-char (window-start))))))
+
+(advice-add 'scroll-up :after #'my-clamp-scroll-at-eof)
+
+(with-eval-after-load 'pixel-scroll
+  (advice-add 'pixel-scroll-precision-scroll-down-page
+              :after #'my-clamp-scroll-at-eof))
 #+end_src
 
 ** tab-bar
@@ -1444,6 +1461,7 @@ Enable richer annotations using the Marginalia package
         xref-show-definitions-function #'consult-xref)
 
   :config
+  (setq consult-preview-key '(:debounce 0.1 any))
   (setq consult-preview-key "M-.")
   (setq consult-narrow-key "<") ;; (kbd "C-+")
 
@@ -1505,9 +1523,9 @@ Enable richer annotations using the Marginalia package
   (ghostel-enable-osc52 t)
   :config
   (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer))
-    
+
   (defvar +ghostel-map (make-sparse-keymap))
-  
+
   (defvar-local +ghostel-pi-buffer nil)
 
   (defun +ghostel-pi ()
@@ -2736,6 +2754,28 @@ Hides modeline whenever this minor mode is active
   :config
   (add-to-list 'forge-alist '("gitlab.services.ams.osa" "gitlab.services.ams.osa/api/v4" "gitlab.services.ams.osa" forge-gitlab-repository))
   (add-to-list 'forge-alist '("gitlab.service.osa" "gitlab.service.osa/api/v4" "gitlab.service.osa" forge-gitlab-repository)))
+#+end_src
+
+*** diff-review
+
+#+begin_src emacs-lisp
+(use-package diff-review
+  :ensure (diff-review :fetcher github :repo "xiaoxinghu/diff-review")
+  :after magit
+  :custom
+  (diff-review-command-prefix "C-c r") ; the file commands' prefix; nil binds none
+  (diff-review-sidebar-side 'left)    ; or 'left
+  (diff-review-sidebar-width 40)       ; columns a review starts with; drag to resize
+  (diff-review-sidebar t)            ; start with the sidebar hidden; `t' shows it
+  (diff-review-context 5)              ; unchanged lines kept around a hunk in focus mode
+  (diff-review-inline-removed t)       ; removed lines inline; `C-c _ d' toggles per review
+  (diff-review-fringe 'left)           ; hunk bars in the left or right fringe, or nil
+  (diff-review-author nil)      ; the name on your comments; nil is git's user.name
+  :hook
+  ((diff-review-mode diff-review-sidebar-mode) . hl-line-mode)
+  :init
+  (with-eval-after-load 'magit        ; the worktrees in magit-status, and `d v'
+    (diff-review-magit-mode)))
 #+end_src
 
 *** Conventional Commit

@@ -6,6 +6,8 @@
 ;; (setq max-specpdl-size 5)
 ;; (setq debug-on-error t)
 
+(setenv "MACOSX_DEPLOYMENT_TARGET" "27.0")
+
 (setopt
   disabled-command-function nil
   ad-redefinition-action 'accept

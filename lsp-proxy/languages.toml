@@ -11,6 +11,9 @@ args = ["--stdio"]
 command = "/home/shfx/.local/share/pnpm/bin/tsc"
 args = ["--lsp", "--stdio"]
 
+[language-server.fallow]
+command = "fallow-lsp"
+
 [[language]]
 name = "kdl"
 file-types = ["kdl"]
@@ -52,4 +55,5 @@ language-servers = [
   { name = "tsc-lsp", except-features = [
     "format",
   ] },
+  { name = "fallow" },
 ]

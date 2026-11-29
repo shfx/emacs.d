@@ -8,14 +8,16 @@
 ;; These flags are for the Linux x86_64 Ryzen workstation.  Do not pass
 ;; GNU/Linux linker flags or a Zen 5 instruction target to the macOS build.
 
+(setenv "MACOSX_DEPLOYMENT_TARGET" "27.0")
+
 (when (and (eq system-type 'gnu/linux)
-           (string-match-p "x86_64" system-configuration))
+        (string-match-p "x86_64" system-configuration))
   (setq native-comp-compiler-options
-        '("-O2" "-march=znver5" "-g0"))
+    '("-O2" "-march=znver5" "-g0"))
   (setq native-comp-driver-options
-        '("-Wl,-z,pack-relative-relocs"
-          "-Wl,-O2"
-          "-Wl,--as-needed")))
+    '("-Wl,-z,pack-relative-relocs"
+       "-Wl,-O2"
+       "-Wl,--as-needed")))
 
 ;; Put eln cache files in ./var dir
 
